@@ -1,12 +1,15 @@
 const http = require('node:http');
 
-const VERSION = '1.1';
+const VERSION = '1.1.0';
 
 function handler(req, res) {
   res.setHeader('Content-Type', 'application/json');
 
   if (req.url === '/health') {
-    return res.end(JSON.stringify({ status: 'UP' }));
+    // Prod'da DB_URL zorunlu; yoksa uygulama "hazır değil" der.
+    const ready = process.env.NODE_ENV !== 'production' || Boolean(process.env.DB_URL);
+    res.statusCode = ready ? 200 : 503;
+    return res.end(JSON.stringify({ status: ready ? 'UP' : 'DOWN' }));
   }
   if (req.url === '/') {
     return res.end(JSON.stringify({ message: 'Jenkins CI/CD Pipeline Basarili!', version: VERSION }));
@@ -17,7 +20,6 @@ function handler(req, res) {
 
 const server = http.createServer(handler);
 
-// Doğrudan çalıştırılınca dinle; test require ettiğinde dinleme (test kendi portunu açar).
 if (require.main === module) {
   const PORT = process.env.PORT || 3000;
   server.listen(PORT, () => console.log(`App listening on ${PORT}`));
