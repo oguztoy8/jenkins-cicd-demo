@@ -13,7 +13,7 @@ pipeline {
         IMAGE_NAME    = 'jenkins-cicd-demo'
         APP_CONTAINER = 'jenkins-demo-app'
         HOST_PORT     = '3001'
-        DB_URL        = 'postgres://demo-db:5432/app'   // Faz 7'de Credentials'a taşınacak
+        DATABASE_URL  = 'postgres://demo-db:5432/app'   // Faz 7'de Credentials'a taşınacak
     }
 
     stages {
@@ -60,7 +60,7 @@ pipeline {
                     docker rm -f ${APP_CONTAINER} || true
                     docker run -d --name ${APP_CONTAINER} \
                       -p ${HOST_PORT}:3000 \
-                      -e DB_URL="${DB_URL}" \
+                      -e DATABASE_URL="${DATABASE_URL}" \
                       --restart unless-stopped \
                       ${IMAGE_NAME}:${IMAGE_TAG}
                 '''
@@ -88,7 +88,7 @@ pipeline {
                                 docker rm -f ${APP_CONTAINER} || true
                                 docker run -d --name ${APP_CONTAINER} \
                                   -p ${HOST_PORT}:3000 \
-                                  -e DB_URL="${DB_URL}" \
+                                  -e DATABASE_URL="${DATABASE_URL}" \
                                   --restart unless-stopped \
                                   ${env.PREV_IMAGE}
                             """
