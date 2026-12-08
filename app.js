@@ -1,13 +1,13 @@
 const http = require('node:http');
 
-const VERSION = '1.1.0';
+const VERSION = '1.2.0';
 
 function handler(req, res) {
   res.setHeader('Content-Type', 'application/json');
 
   if (req.url === '/health') {
     // Prod'da DB_URL zorunlu; yoksa uygulama "hazır değil" der.
-    const ready = process.env.NODE_ENV !== 'production' || Boolean(process.env.DB_URL);
+    const ready = process.env.NODE_ENV !== 'production' || Boolean(process.env.DATABASE_URL);
     res.statusCode = ready ? 200 : 503;
     return res.end(JSON.stringify({ status: ready ? 'UP' : 'DOWN' }));
   }
